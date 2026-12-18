@@ -10,7 +10,7 @@
   <packaging>jar</packaging>
 
   <name>Optimly Brand Index client</name>
-  <description>Read-only client for the public Optimly Brand Index</description>
+  <description>Client for the public Optimly Brand Index</description>
   <url>https://optimly.ai</url>
 
   <licenses>
@@ -33,6 +33,11 @@
   </properties>
 
   <dependencies>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.19.0</version>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
