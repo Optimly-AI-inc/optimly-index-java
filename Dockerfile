@@ -11,7 +11,7 @@ WORKDIR /src
 # Dependency layer first: resolve the POM alone so a source edit does not
 # re-download the world. `-B` keeps the log readable in CI.
 COPY pom.xml ./
-RUN mvn -B -q dependency:go-offline
+RUN mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.11.0:go-offline
 
 COPY . .
 
