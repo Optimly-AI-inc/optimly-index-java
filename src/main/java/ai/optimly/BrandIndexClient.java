@@ -20,7 +20,6 @@ import java.util.Map;
  * <p>Every index read is an anonymous HTTP GET against {@link #BASE_URL}: no
  * API key, token, or account. BrandComm is the one write surface: it starts or
  * replies to a conversation with a brand and returns the thread as JSON Lines.
- * See spec/17 for the contract this wraps.
  */
 public final class BrandIndexClient {
 

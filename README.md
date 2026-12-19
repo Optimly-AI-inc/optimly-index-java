@@ -6,8 +6,8 @@ Maven coordinates `ai.optimly:optimly`.
 Status: **MVP**. The index reads are anonymous HTTP `GET`s; BrandComm is the one
 write surface, and its token is the only credential.
 
-Spec: `spec/17-brand-index-client-libraries.md` in the
-[optimly monorepo](https://github.com/Optimly-AI-inc/optimly).
+Contract: [llms.txt](https://optimly.ai/llms.txt) (the canonical description
+of the public surface) and [public-data](https://optimly.ai/docs/public-data).
 
 ## Install
 
