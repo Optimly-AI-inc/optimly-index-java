@@ -1,0 +1,65 @@
+name: publish
+
+# Publishes ai.optimly:optimly to Maven Central via the Central Publisher
+# Portal. Maven Central has no OIDC trusted publishing for a Maven build, so
+# the workflow uses:
+#   MAVEN_CENTRAL_USERNAME / MAVEN_CENTRAL_PASSWORD — the Central Portal user
+#     token (account → View Account → Generate User Token)
+#   MAVEN_GPG_KEY / MAVEN_GPG_PASSPHRASE — an ASCII-armored secret key used by
+#     the gpg plugin's Bouncy Castle signer (the build image has no gpg binary)
+#
+# The repo convention is that every build runs in Docker; mvn deploy runs in
+# the same maven:3.9-eclipse-temurin-25 image the CI gate uses.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: maven_central
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the Docker image
+        run: make build
+
+      - name: Write Maven settings for the Central Portal token
+        run: |
+          mkdir -p "$RUNNER_TEMP/m2"
+          cat > "$RUNNER_TEMP/m2/settings.xml" <<'XML'
+          <settings>
+            <servers>
+              <server>
+                <id>central</id>
+                <username>${env.MAVEN_CENTRAL_USERNAME}</username>
+                <password>${env.MAVEN_CENTRAL_PASSWORD}</password>
+              </server>
+            </servers>
+          </settings>
+          XML
+
+      - name: Publish to Maven Central
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/m2/repository"
+          docker run --rm \
+            -v "$PWD":/src \
+            -v /src/target \
+            -v "$RUNNER_TEMP/m2/settings.xml":/root/.m2/settings.xml:ro \
+            -v "$RUNNER_TEMP/m2/repository":/root/.m2/repository \
+            -e MAVEN_CENTRAL_USERNAME \
+            -e MAVEN_CENTRAL_PASSWORD \
+            -e MAVEN_GPG_KEY \
+            -e MAVEN_GPG_PASSPHRASE \
+            -w /src \
+            optimly-index-java-dev \
+            mvn -B -s /root/.m2/settings.xml -Prelease deploy
